@@ -1,0 +1,588 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jakarta Trip Budget Tracker 2026</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #ffffff;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #000000;
+      margin-bottom: 10px;
+    }
+
+    .top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .top-controls input {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 14px;
+      min-width: 200px;
+      flex: 1 1 180px;
+    }
+
+    .budget-indicator {
+      flex: 1 1 300px;
+      min-width: 220px;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: inset 0 0 0 rgba(0,0,0,0.04);
+    }
+
+    .indicator-label {
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #333;
+    }
+
+    .indicator-track {
+      width: 100%;
+      height: 12px;
+      background: #f1f1f1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .indicator-fill {
+      width: 0;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+      text-align: right;
+      padding-right: 6px;
+      font-size: 11px;
+      color: white;
+      line-height: 12px;
+      box-sizing: border-box;
+      white-space: nowrap;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      flex: 1 1 30%;
+      background: #f9f9f9;
+      border-radius: 8px;
+      text-align: center;
+      padding: 10px;
+      margin: 5px;
+    }
+
+    .card h3 { margin: 5px 0; }
+    .green { color: #2e8b57; }
+    .red { color: #d9534f; }
+    .blue { color: #0078d7; }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input, select, textarea {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-right: 5px;
+    }
+
+    .add-btn { background-color: #2e8b57; color: white; }
+    .clear-btn { background-color: #ccc; color: black; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f0f0f0;
+      color: #000000;
+    }
+
+    .summary-footer {
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .note-text {
+      display: none;
+      background: #f0f0f0;
+      padding: 5px;
+      border-radius: 3px;
+      margin-top: 5px;
+      font-size: 12px;
+      max-width: 200px;
+    }
+
+    .receipt-img {
+      max-width: 100px;
+      max-height: 100px;
+      cursor: pointer;
+    }
+
+    .page-header {
+      max-width: 960px;
+      margin: 20px auto 0;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: 30px;
+      color: #333333;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 50%;
+      right: 20px;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 100;
+    }
+
+    .sidebar button {
+      padding: 10px 15px;
+      color: black;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .sidebar button:hover {
+      background-color: #FFC107;
+    }
+
+    .eha-btn { background-color: #D3D3D3; color: black; }
+    .eha-btn:hover { background-color: #BEBEBE; }
+
+    .nurul-btn { background-color: #F5F5DC; color: black; }
+    .nurul-btn:hover { background-color: #E6E6C7; }
+
+    .tima-btn { background-color: #FFB6C1; color: black; }
+    .tima-btn:hover { background-color: #FFA0B4; }
+
+    .iyan-btn { background-color: #87CEEB; color: black; }
+    .iyan-btn:hover { background-color: #7BC6E8; }
+
+    #eha { background-color: #D3D3D3; }
+    #nurul { background-color: #F5F5DC; }
+    #tima { background-color: #FFB6C1; }
+    #iyan { background-color: #87CEEB; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal img {
+      max-width: 90%;
+      max-height: 90%;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <h1>Jakarta Trip Budget Tracker 2026</h1>
+  </div>
+
+  <div class="container" id="tima">
+    <div class="top-controls">
+      <input type="number" id="tima-budgetInput" placeholder="Set Total Budget" oninput="tima_setBudget()" />
+      <div class="budget-indicator" id="tima-budgetIndicator">
+        <div class="indicator-label" id="tima-budgetIndicatorLabel">Budget: IDR 0 · Spent: IDR 0</div>
+        <div class="indicator-track" id="tima-budgetIndicatorTrack">
+          <div class="indicator-fill" id="tima-budgetIndicatorFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <h1 id="tima-pageTitle">Tima's Spending Tracker</h1>
+
+    <div class="summary">
+      <div class="card">
+        <h3>Total Budget</h3>
+        <p class="green" id="tima-totalBudget">IDR 0</p>
+      </div>
+      <div class="card">
+        <h3>Spent So Far</h3>
+        <p class="red" id="tima-spentSoFar">IDR 0</p>
+      </div>
+      <div class="card">
+        <h3>Remaining Balance</h3>
+        <p class="blue" id="tima-remainingBalance">IDR 0</p>
+      </div>
+    </div>
+
+    <form id="tima-expenseForm">
+      <input type="text" id="tima-item" placeholder="Enter item" required oninput="tima_saveForm()" />
+      <select id="tima-category" onchange="tima_saveForm()">
+        <option value="">Select Category</option>
+        <option>Flights</option>
+        <option>Accommodation</option>
+        <option>Other Transport</option>
+        <option>Rentals</option>
+        <option>Equipment</option>
+        <option>Tools</option>
+        <option>Tours</option>
+        <option>Trips</option>
+        <option>Tickets</option>
+        <option>Clothing</option>
+        <option>Technology</option>
+        <option>Restaurants</option>
+        <option>Activities</option>
+        <option>Souvenirs</option>
+      </select>
+      <input type="number" id="tima-cost" placeholder="Enter cost" required oninput="tima_saveForm()" />
+      <textarea id="tima-notes" placeholder="Add a note..." oninput="tima_saveForm()"></textarea>
+      <input type="file" id="tima-receipt" accept="image/*" onchange="tima_saveForm()" />
+      <div style="display:flex; gap:10px;">
+        <button type="submit" class="add-btn">+ Add</button>
+        <button type="button" class="clear-btn" onclick="tima_clearForm()">Clear</button>
+      </div>
+    </form>
+
+    <table id="tima-expenseTable">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Category</th>
+          <th>Cost</th>
+          <th>Date</th>
+          <th>Receipt</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="summary-footer">
+      <p>Total Spent: <span class="red" id="tima-totalSpent">IDR 0</span></p>
+      <p>Remaining Balance: <span class="green" id="tima-balanceLeft">IDR 0</span></p>
+    </div>
+  </div>
+
+  <script>
+    let eha_totalBudget = 0;
+    let eha_spent = 0;
+    let eha_expenses = [];
+    let eha_editIndex = -1;
+    let eha_currentReceipt = '';
+
+    // Load saved data
+    window.onload = function() {
+      loadTimaData();
+    };
+
+    function eha_setBudget() {
+      const newBudget = Math.round(parseFloat(document.getElementById('eha-budgetInput').value));
+      if (!isNaN(newBudget) && newBudget >= 0) {
+        eha_totalBudget = newBudget;
+        localStorage.setItem("eha_totalBudget", eha_totalBudget);
+        eha_updateSummary();
+      }
+    }
+
+    function eha_updateSummary() {
+      document.getElementById('eha-totalBudget').textContent = 'IDR ' + Math.round(eha_totalBudget).toLocaleString('en-US');
+      document.getElementById('eha-spentSoFar').textContent = 'IDR ' + Math.round(eha_spent).toLocaleString('en-US');
+      document.getElementById('eha-remainingBalance').textContent = 'IDR ' + Math.round(eha_totalBudget - eha_spent).toLocaleString('en-US');
+      document.getElementById('eha-totalSpent').textContent = 'IDR ' + Math.round(eha_spent).toLocaleString('en-US');
+      document.getElementById('eha-balanceLeft').textContent = 'IDR ' + Math.round(eha_totalBudget - eha_spent).toLocaleString('en-US');
+      updateBudgetIndicator('eha', eha_totalBudget, eha_spent);
+    }
+
+    function updateBudgetIndicator(prefix, totalBudget, spent) {
+      const label = document.getElementById(prefix + '-budgetIndicatorLabel');
+      const fill = document.getElementById(prefix + '-budgetIndicatorFill');
+      if (!label || !fill) return;
+      const budgetText = 'IDR ' + Math.round(totalBudget).toLocaleString('en-US');
+      const spentText = 'IDR ' + Math.round(spent).toLocaleString('en-US');
+      if (totalBudget <= 0) {
+        label.textContent = `Budget: ${budgetText} · Spent: ${spentText}`;
+        fill.style.width = '0%';
+        fill.style.backgroundColor = '#999';
+        fill.textContent = '';
+      } else {
+        const percent = Math.min(100, Math.max(0, Math.round((spent / totalBudget) * 100)));
+        const isOver = spent > totalBudget;
+        label.textContent = isOver ? `Overspending · ${budgetText} / ${spentText}` : `Within budget · ${budgetText} / ${spentText}`;
+        fill.style.width = percent + '%';
+        fill.style.backgroundColor = isOver ? '#d9534f' : '#2e8b57';
+        fill.textContent = percent + '%';
+      }
+    }
+
+    // Tima's section
+    let tima_totalBudget = 0;
+    let tima_spent = 0;
+    let tima_expenses = [];
+    let tima_editIndex = -1;
+    let tima_currentReceipt = '';
+
+    // Load saved data for Tima
+    function loadTimaData() {
+      const savedBudget = localStorage.getItem("tima_totalBudget");
+      const savedSpent = localStorage.getItem("tima_spent");
+      const savedExpenses = localStorage.getItem("tima_expenses");
+
+      if (savedBudget) tima_totalBudget = parseFloat(savedBudget);
+      if (savedSpent) tima_spent = parseFloat(savedSpent);
+      if (savedExpenses) tima_expenses = JSON.parse(savedExpenses);
+
+      document.getElementById('tima-budgetInput').value = tima_totalBudget;
+
+      // Load form data
+      const savedItem = localStorage.getItem("tima_formItem");
+      if (savedItem) document.getElementById('tima-item').value = savedItem;
+      const savedCategory = localStorage.getItem("tima_formCategory");
+      if (savedCategory) document.getElementById('tima-category').value = savedCategory;
+      const savedCost = localStorage.getItem("tima_formCost");
+      if (savedCost) document.getElementById('tima-cost').value = savedCost;
+      const savedNotes = localStorage.getItem("tima_formNotes");
+      if (savedNotes) document.getElementById('tima-notes').value = savedNotes;
+
+      tima_renderTable();
+      tima_updateSummary();
+
+      // Set up form event listener
+      const timaForm = document.getElementById('tima-expenseForm');
+      if (timaForm) {
+        timaForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const item = document.getElementById('tima-item').value.trim();
+          const category = document.getElementById('tima-category').value;
+          const cost = Math.round(parseFloat(document.getElementById('tima-cost').value));
+          const note = document.getElementById('tima-notes').value.trim();
+          const receiptFile = document.getElementById('tima-receipt').files[0];
+          const date = new Date().toLocaleDateString();
+
+          if (!item || !category || isNaN(cost) || cost <= 0) {
+            alert("Please fill in all required fields correctly.");
+            return;
+          }
+
+          const saveExpense = (receipt) => {
+            const expense = { item, category, cost, note, date, receipt };
+
+            if (tima_editIndex >= 0) {
+              const oldCost = tima_expenses[tima_editIndex].cost;
+              tima_expenses[tima_editIndex] = expense;
+              tima_spent += cost - oldCost;
+            } else {
+              tima_expenses.push(expense);
+              tima_spent += cost;
+            }
+
+            localStorage.setItem("tima_expenses", JSON.stringify(tima_expenses));
+            localStorage.setItem("tima_spent", tima_spent);
+            tima_renderTable();
+            tima_updateSummary();
+            tima_clearForm();
+          };
+
+          if (receiptFile) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+              saveExpense(e.target.result);
+            };
+            reader.readAsDataURL(receiptFile);
+          } else {
+            saveExpense(tima_currentReceipt);
+          }
+        });
+      }
+    }
+
+    function tima_setBudget() {
+      const newBudget = Math.round(parseFloat(document.getElementById('tima-budgetInput').value));
+      if (!isNaN(newBudget) && newBudget >= 0) {
+        tima_totalBudget = newBudget;
+        localStorage.setItem("tima_totalBudget", tima_totalBudget);
+        tima_updateSummary();
+      }
+    }
+
+    function tima_updateSummary() {
+      document.getElementById('tima-totalBudget').textContent = 'IDR ' + Math.round(tima_totalBudget).toLocaleString('en-US');
+      document.getElementById('tima-spentSoFar').textContent = 'IDR ' + Math.round(tima_spent).toLocaleString('en-US');
+      document.getElementById('tima-remainingBalance').textContent = 'IDR ' + Math.round(tima_totalBudget - tima_spent).toLocaleString('en-US');
+      document.getElementById('tima-totalSpent').textContent = 'IDR ' + Math.round(tima_spent).toLocaleString('en-US');
+      document.getElementById('tima-balanceLeft').textContent = 'IDR ' + Math.round(tima_totalBudget - tima_spent).toLocaleString('en-US');
+      updateBudgetIndicator('tima', tima_totalBudget, tima_spent);
+    }
+
+    function tima_renderTable() {
+      const table = document.getElementById('tima-expenseTable').querySelector('tbody');
+      table.innerHTML = "";
+
+      tima_expenses.forEach((exp, index) => {
+        const row = table.insertRow();
+
+        const itemCell = row.insertCell(0);
+        itemCell.textContent = exp.item;
+        if (exp.note) {
+          const icon = document.createElement('span');
+          icon.className = 'note-icon';
+          icon.textContent = 'ℹ️';
+          icon.onclick = () => {
+            const noteText = itemCell.querySelector('.note-text');
+            if (noteText) {
+              noteText.style.display = noteText.style.display === 'block' ? 'none' : 'block';
+            } else {
+              const noteSpan = document.createElement('div');
+              noteSpan.className = 'note-text';
+              noteSpan.textContent = exp.note;
+              noteSpan.style.display = 'block';
+              itemCell.appendChild(noteSpan);
+            }
+          };
+          itemCell.appendChild(icon);
+        }
+
+        row.insertCell(1).textContent = exp.category;
+        row.insertCell(2).textContent = 'IDR ' + Math.round(exp.cost).toLocaleString('en-US');
+        row.insertCell(3).textContent = exp.date;
+
+        const receiptCell = row.insertCell(4);
+        if (exp.receipt) {
+          const img = document.createElement('img');
+          img.src = exp.receipt;
+          img.className = 'receipt-img';
+          img.onclick = () => {
+            document.getElementById('modalImg').src = exp.receipt;
+            document.getElementById('imageModal').style.display = 'flex';
+          };
+          receiptCell.appendChild(img);
+        }
+
+        const actionsCell = row.insertCell(5);
+        const editBtn = document.createElement('button');
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = () => tima_editExpense(index);
+        actionsCell.appendChild(editBtn);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.onclick = () => tima_deleteExpense(index);
+        actionsCell.appendChild(deleteBtn);
+      });
+    }
+
+    function tima_clearForm() {
+      document.getElementById('tima-item').value = '';
+      document.getElementById('tima-category').value = '';
+      document.getElementById('tima-cost').value = '';
+      document.getElementById('tima-notes').value = '';
+      document.getElementById('tima-receipt').value = '';
+      tima_editIndex = -1;
+      tima_currentReceipt = '';
+      const submitButton = document.querySelector('#tima-expenseForm button[type="submit"]');
+      if (submitButton) submitButton.textContent = '+ Add';
+      tima_saveForm();
+    }
+
+    function tima_saveForm() {
+      localStorage.setItem("tima_formItem", document.getElementById('tima-item').value);
+      localStorage.setItem("tima_formCategory", document.getElementById('tima-category').value);
+      localStorage.setItem("tima_formCost", document.getElementById('tima-cost').value);
+      localStorage.setItem("tima_formNotes", document.getElementById('tima-notes').value);
+    }
+
+    function tima_deleteExpense(index) {
+      tima_spent -= tima_expenses[index].cost;
+      tima_expenses.splice(index, 1);
+      localStorage.setItem("tima_expenses", JSON.stringify(tima_expenses));
+      localStorage.setItem("tima_spent", tima_spent);
+      tima_renderTable();
+      tima_updateSummary();
+    }
+
+    function tima_editExpense(index) {
+      const exp = tima_expenses[index];
+      document.getElementById('tima-item').value = exp.item;
+      document.getElementById('tima-category').value = exp.category;
+      document.getElementById('tima-cost').value = exp.cost;
+      document.getElementById('tima-notes').value = exp.note;
+      tima_currentReceipt = exp.receipt || '';
+      tima_editIndex = index;
+      const submitButton = document.querySelector('#tima-expenseForm button[type="submit"]');
+      if (submitButton) submitButton.textContent = 'Update';
+    }
+
+    function scrollToSection(sectionId) {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+  </script>
+
+  <div id="imageModal" class="modal" onclick="this.style.display='none'">
+    <img id="modalImg" class="modal-content">
+  </div>
+</body>
+</html>
